@@ -73,6 +73,5 @@ Nueva sección para descargar videos de YouTube (yt-dlp) y reproducirlos localme
 
 ## Documentación
 
-`TAREAS.md` (plan y checklist F0–F14) · `AUDIT_V3.md` · `GRAPHICS_AUDIT.md` ·
-`ARCHITECTURE.md` · `DESIGN_SYSTEM.md` · `TEST_REPORT.md` · `.ralph/v3/`
+`docs/progress/PROGRESS.md` · `docs/audit/AUDIT_V3.md` · `docs/graphics/GRAPHICS_AUDIT.md` · `docs/architecture/ARCHITECTURE.md` · `docs/design/DESIGN_SYSTEM.md`
 
