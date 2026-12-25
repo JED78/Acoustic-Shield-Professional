@@ -2,7 +2,7 @@
 
 # Acoustic Shield Professional V3 (alpha)
 
-![](C:\\ProyectosIA\\shield_v2k\\capturas\\presentacion.png)
+![](capturas/presentacion.png)
 
 Alpha version — development is not complete; features may change or contain bugs.
 
@@ -19,7 +19,7 @@ floor, pause = rest.
 
 ## Sections
 
-![](C:\\ProyectosIA\\shield_v2k\\capturas\\dashboard.png)
+![](capturas/dashboard.png)
 
 1. **Home** — real engine status, source, profile, session and shortcuts.
 2. **Acoustic studio** — generators, real multichannel mixer, interactive EQ
