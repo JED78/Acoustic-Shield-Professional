@@ -1,5 +1,7 @@
 # Acoustic Shield Professional V3 (alpha)
 
+![](C:\\ProyectosIA\\shield_v2k\\capturas\\presentacion.png)
+
 Versión alpha — el desarrollo no está completo; las funciones pueden cambiar o contener errores.
 
 Rediseño integral desde cero sobre el backend verificado de V2. **La interfaz,
@@ -14,6 +16,8 @@ publicada por el tap del motor. Nada de datos aleatorios, fijos o simulados en
 la interfaz: silencio = suelo de ruido, pausa = reposo.
 
 ## Secciones
+
+![](C:\\ProyectosIA\\shield_v2k\\capturas\\dashboard.png)
 
 1. **Inicio** — estado real del motor, fuente, perfil, sesión y accesos rápidos.
 2. **Estudio acústico** — visualizador inmersivo en vivo (espectro FFT con
