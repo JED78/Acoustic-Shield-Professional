@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<translations>
+  <language code="es">
+    <string key="title">Acoustic Shield Professional V3</string>
+    <string key="home">Inicio</string>
+    <string key="estudio">Estudio acústico</string>
+    <string key="analizador">Analizador acústico</string>
+    <string key="biblioteca">Biblioteca</string>
+    <string key="laboratorio">Laboratorio</string>
+    <string key="biblioteca_videos">Biblioteca Videos</string>
+    <string key="laboratorio2">Laboratorio</string>
+    <string key="ambient">Mezcla ambiental</string>
+    <string key="research">Investigación</string>
+    <string key="sources">Fuentes</string>
+    <string key="simulator">Simulador experimental</string>
+    <string key="safety">Seguridad auditiva</string>
+    <string key="source_label">Fuente: —</string>
+    <string key="tts_title">Texto a voz</string>
+    <string key="tts_placeholder">Texto para sintetizar…</string>
+    <string key="tts_button">Sintetizar WAV…</string>
+  </language>
+  <language code="en">
+    <string key="title">Acoustic Shield Professional V3</string>
+    <string key="home">Home</string>
+    <string key="estudio">Acoustic studio</string>
+    <string key="analizador">Acoustic analyzer</string>
+    <string key="biblioteca">Library</string>
+    <string key="laboratorio">Lab</string>
+    <string key="biblioteca_videos">Video Library</string>
+    <string key="laboratorio2">Lab</string>
+    <string key="ambient">Ambient mix</string>
+    <string key="research">Research</string>
+    <string key="sources">Sources</string>
+    <string key="simulator">Experimental simulator</string>
+    <string key="safety">Auditory safety</string>
+    <string key="source_label">Source: —</string>
+    <string key="tts_title">Text to speech</string>
+    <string key="tts_placeholder">Text to synthesize…</string>
+    <string key="tts_button">Synthesize WAV…</string>
+  </language>
+</translations>

@@ -1,0 +1,11 @@
+# Espejo de dependencias desde pyproject.toml (única fuente de verdad).
+# Sin PyQtGraph, sin WebEngine: solo el motor OpenGL nativo de Qt + fallback.
+numpy>=1.26
+scipy>=1.11
+sounddevice>=0.5
+PySide6>=6.6
+librosa>=0.10
+soundfile>=0.12
+reportlab>=3.6
+yt-dlp>=2024.0
+

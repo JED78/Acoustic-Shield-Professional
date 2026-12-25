@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acoustic-shield"
+version = "1.0.0"
+description = "Advanced Acoustic Relief & Research Platform — local, offline, free"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "sounddevice>=0.5",
+    "PySide6>=6.6",
+    "librosa>=0.10",
+    "soundfile>=0.12",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-qt>=4.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.3",
+    "pyinstaller>=6.0",
+]
+pdf = [
+    "reportlab>=3.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_functions = "test_*"
+addopts = "-v --strict-markers"
+markers = [
+    "hardware: requiere dispositivos de audio reales y no se ejecuta por defecto en CI",
+    "opengl: requiere contexto OpenGL real (GPU/driver)",
+    "gui: requiere QApplication/Qt (se ejecuta offscreen en CI)",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+fix = false
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "W", "T20"]
+ignore = ["E501", "B008", "C901"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true

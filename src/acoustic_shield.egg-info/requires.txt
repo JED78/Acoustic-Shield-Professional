@@ -1,0 +1,16 @@
+numpy>=1.26
+scipy>=1.11
+sounddevice>=0.5
+PySide6>=6.6
+librosa>=0.10
+soundfile>=0.12
+
+[dev]
+pytest>=7.0
+pytest-qt>=4.0
+pytest-cov>=4.1
+ruff>=0.3
+pyinstaller>=6.0
+
+[pdf]
+reportlab>=3.6
