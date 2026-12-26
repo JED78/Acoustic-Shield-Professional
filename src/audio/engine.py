@@ -75,6 +75,7 @@ class AudioEngine:
         fade_s: float = DEFAULT_FADE_S,
         limiter_threshold: float = DEFAULT_LIMITER_THRESHOLD,
         mp3_path: str | None = None,
+        safety_config: SafetyConfig | None = None,
     ) -> None:
         self._sr = float(sample_rate)
         self._buffer_s = float(buffer_s)
@@ -112,7 +113,7 @@ class AudioEngine:
         self._session_id = 0
         self.underrun_count = 0
         self._safety = SafetyEngine(
-            config=SafetyConfig(),
+            config=safety_config or SafetyConfig(),
             on_emergency=self._on_safety_emergency,
             on_reminder=self._on_safety_reminder,
         )

@@ -156,6 +156,37 @@ def test_add_item_invalid_category_raises():
         mgr.add_item(name="Item", category_id="nonexist")
 
 
+def test_add_item_preserves_file_hash(tmp_path):
+    mgr = SoundLibraryManager()
+    mgr.add_category(name="Cat", category_id="c1")
+    p = tmp_path / "audio.wav"
+    p.write_bytes(b"sound-data")
+    item = mgr.add_item(name="Audio", category_id="c1", path=str(p))
+    assert item.file_hash
+    assert item.file_hash == mgr.get_item(item.id).file_hash
+
+
+def test_add_item_deduplicates_by_path(tmp_path):
+    mgr = SoundLibraryManager()
+    mgr.add_category(name="Cat", category_id="c1")
+    p = tmp_path / "audio.wav"
+    p.write_bytes(b"sound-data")
+    first = mgr.add_item(name="Primero", category_id="c1", path=str(p))
+    second = mgr.add_item(name="Segundo", category_id="c1", path=str(p))
+    assert second.id == first.id
+    assert len(mgr.items()) == 1
+    assert second.name == "Primero"
+
+
+def test_add_item_deduplicates_by_file_hash():
+    mgr = SoundLibraryManager()
+    mgr.add_category(name="Cat", category_id="c1")
+    first = mgr.add_item(name="Uno", category_id="c1", path="/tmp/a.wav", file_hash="abc123")
+    second = mgr.add_item(name="Dos", category_id="c1", path="/tmp/b.wav", file_hash="abc123")
+    assert second.id == first.id
+    assert len(mgr.items()) == 1
+
+
 def test_remove_item():
     mgr = make_manager()
     item_id = mgr.items()[0].id

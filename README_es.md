@@ -138,6 +138,12 @@ Los siguientes documentos están disponibles en `docs/`:
 
 ---
 
+## Agradecimientos
+
+Un agradecimiento especial al creador de **OpenV2K** ([https://github.com/OpenV2K/OpenV2K](https://github.com/OpenV2K/OpenV2K)). Sin su ayuda, este programa no se habría podido desarrollar hasta el nivel actual.
+
+---
+
 ## Licencia
 
 Este proyecto se proporciona tal cual para uso experimental y educativo. Consulta el repositorio para los detalles de la licencia.

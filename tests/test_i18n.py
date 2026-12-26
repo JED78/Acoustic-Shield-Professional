@@ -334,12 +334,16 @@ def test_live_language_switch_covers_every_section_and_dialog(window, qapp) -> N
         "mp3",
         "json",
         "csv",
+        "html",
+        "pdf",
     ]
     assert [export.cmb_fmt.itemText(i) for i in range(export.cmb_fmt.count())] == [
         "WAV (current mix)",
         "MP3 (current mix, requires ffmpeg)",
         "JSON report",
         "CSV report",
+        "HTML report",
+        "PDF report",
     ]
     assert "Choose destination…" in _buttons(export)
 

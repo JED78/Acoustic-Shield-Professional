@@ -10,6 +10,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QFileDialog,
+    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -25,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from ..components.widgets import Card, PrimaryButton
 from ..i18n import tr_text, translator_for
+from ...safety_engine.safety import SafetyConfig
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs" / "informacion"
@@ -396,6 +398,7 @@ class SafetyPage(QWidget):
     def __init__(self, ctx, parent=None) -> None:
         super().__init__(parent)
         self.ctx = ctx
+        self.tr = translator_for(ctx)
         lay = QVBoxLayout(self)
         title = QLabel("Seguridad auditiva")
         title.setObjectName("Title")
@@ -421,7 +424,7 @@ class SafetyPage(QWidget):
         row = QHBoxLayout()
         row.addWidget(QLabel("Sesión (min)"))
         self.spin_session = QSpinBox()
-        self.spin_session.setRange(1, 240)
+        self.spin_session.setRange(1, 10080)
         self.spin_session.setValue(25)
         row.addWidget(self.spin_session)
         row.addWidget(QLabel("Descanso (min)"))
@@ -437,8 +440,40 @@ class SafetyPage(QWidget):
         timer_card.add(self._wrap(row)) if hasattr(timer_card, "add") else None
         lay.addWidget(timer_card)
 
+        base_cfg = getattr(self.ctx, "safety_config", None) or SafetyConfig()
+        self.spin_session.setValue(int(base_cfg.session_limit_s // 60))
+
+        safety_card = Card(self.tr.t("Configuración de seguridad", "Safety settings"))
+        cfg_row = QHBoxLayout()
+        cfg_row.addWidget(QLabel(self.tr.t("Nivel máximo seguro", "Max safe level")))
+        self.spin_max_level = QDoubleSpinBox()
+        self.spin_max_level.setRange(0.05, 1.0)
+        self.spin_max_level.setSingleStep(0.01)
+        self.spin_max_level.setDecimals(2)
+        self.spin_max_level.setValue(float(base_cfg.max_level))
+        cfg_row.addWidget(self.spin_max_level)
+        cfg_row.addWidget(QLabel(self.tr.t("Límite de sesión (min)", "Session limit (min)")))
+        self.spin_cfg_session = QSpinBox()
+        self.spin_cfg_session.setRange(1, 10080)
+        self.spin_cfg_session.setValue(int(base_cfg.session_limit_s // 60))
+        cfg_row.addWidget(self.spin_cfg_session)
+        cfg_row.addWidget(QLabel(self.tr.t("Salto de volumen", "Volume jump")))
+        self.spin_volume_jump = QDoubleSpinBox()
+        self.spin_volume_jump.setRange(0.0, 1.0)
+        self.spin_volume_jump.setSingleStep(0.01)
+        self.spin_volume_jump.setDecimals(2)
+        self.spin_volume_jump.setValue(float(base_cfg.volume_jump_limit))
+        cfg_row.addWidget(self.spin_volume_jump)
+        self.btn_apply_safety = QPushButton(self.tr.t("Aplicar configuración", "Apply settings"))
+        cfg_row.addWidget(self.btn_apply_safety)
+        cfg_row.addStretch(1)
+        safety_card.add(self._wrap(cfg_row)) if hasattr(safety_card, "add") else None
+        lay.addWidget(safety_card)
+
         self.lbl_safe = QLabel("Listo")
+        self.lbl_safety_status = QLabel("")
         lay.addWidget(self.lbl_safe)
+        lay.addWidget(self.lbl_safety_status)
         self.lst_safe = QListWidget()
         self.lst_safe.setMaximumHeight(140)
         lay.addWidget(self.lst_safe)
@@ -450,6 +485,7 @@ class SafetyPage(QWidget):
         self._safe_log: list[str] = []
         self.btn_safe_start.clicked.connect(self._safe_start)
         self.btn_safe_stop.clicked.connect(self._safe_stop)
+        self.btn_apply_safety.clicked.connect(self._apply_safety)
         lay.addStretch(1)
         self.tr = translator_for(ctx)
         self.tr.bind_plain_text(edit, edit.toPlainText(), tr_text("en", edit.toPlainText()))
@@ -473,6 +509,53 @@ class SafetyPage(QWidget):
         self._safe_timer.stop()
         self.lbl_safe.setText(self.tr.t("Sesión de seguridad detenida", "Safety session stopped"))
         self._append_safe_log("Sesión detenida")
+
+    def _apply_safety(self) -> None:
+        base_cfg = getattr(self.ctx, "safety_config", None) or SafetyConfig()
+        cfg = SafetyConfig(
+            max_level=float(self.spin_max_level.value()),
+            rms_threshold=float(base_cfg.rms_threshold),
+            session_limit_s=float(self.spin_cfg_session.value() * 60),
+            volume_jump_limit=float(self.spin_volume_jump.value()),
+            soft_ramp_s=float(base_cfg.soft_ramp_s),
+            min_freq_hz=float(base_cfg.min_freq_hz),
+            max_freq_hz=float(base_cfg.max_freq_hz),
+            exposure_reminder_s=float(base_cfg.exposure_reminder_s),
+            watchdog_interval_s=float(base_cfg.watchdog_interval_s),
+        )
+        engine = getattr(self.ctx, "engine", None)
+        if engine is None:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Configuración de seguridad", "Safety settings"),
+                self.tr.t("No hay motor de audio disponible.", "No audio engine available."),
+            )
+            return
+        try:
+            engine.safety.reconfigure(cfg)
+        except RuntimeError as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Configuración de seguridad", "Safety settings"),
+                self.tr.t(str(exc), str(exc)),
+            )
+            return
+        except Exception as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Configuración de seguridad", "Safety settings"),
+                self.tr.t(f"No se pudo aplicar:\n{exc}", f"Could not apply:\n{exc}"),
+            )
+            return
+        self.ctx.safety_config = cfg
+        self.ctx.max_level = float(cfg.max_level)
+        save = getattr(self.ctx, "_save_safety_config", None)
+        if callable(save):
+            try:
+                save()
+            except Exception:
+                pass
+        self.lbl_safety_status.setText(self.tr.t("Seguridad aplicada", "Safety applied"))
 
     def _safe_tick(self) -> None:
         if self._safe_remaining <= 0:

@@ -265,6 +265,35 @@ def generate_pdf(report: Report, path: str) -> None:
             c.showPage()
             y = height - 40
 
+    if report.comparison_ab:
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(40, y, "Gráfico: diferencias A - B")
+        y -= 18
+        max_abs = max([abs(float(v)) for v in report.comparison_ab.values()] or [1.0]) or 1.0
+        x0 = 210.0
+        c.setStrokeColorRGB(0.4, 0.4, 0.4)
+        c.line(x0, y - 12, x0, y - 110)
+        c.setFont("Helvetica", 9)
+        for field, diff in report.comparison_ab.items():
+            if y < 100:
+                c.showPage()
+                y = height - 40
+            c.setFillColorRGB(0, 0, 0)
+            c.drawString(40, y, field)
+            width = max(-280.0, min(280.0, (float(diff) / max_abs) * 280.0))
+            if diff >= 0:
+                x = x0
+                bar_width = width
+                c.setFillColorRGB(0.29, 0.56, 0.89)
+            else:
+                x = x0 + width
+                bar_width = abs(width)
+                c.setFillColorRGB(0.85, 0.3, 0.35)
+            c.rect(x, y - 10, bar_width, 10, fill=1, stroke=0)
+            c.setFillColorRGB(0, 0, 0)
+            y -= 24
+        y -= 10
+
     c.setFont("Helvetica-Bold", 12)
     c.drawString(40, y, "Efectos adversos")
     y -= 18

@@ -256,3 +256,33 @@ def test_safety_config_defaults():
     assert cfg.rms_threshold == 0.20
     assert cfg.session_limit_s == 3600.0
     assert cfg.volume_jump_limit == 0.20
+
+
+def test_reconfigure_valid_applies_limits():
+    eng = SafetyEngine()
+    cfg = SafetyConfig(max_level=0.8, session_limit_s=1800.0, volume_jump_limit=0.1)
+    eng.reconfigure(cfg)
+    assert eng.config.max_level == 0.8
+    assert eng.config.session_limit_s == 1800.0
+    assert eng.config.volume_jump_limit == 0.1
+
+
+def test_reconfigure_while_running_raises():
+    eng = SafetyEngine()
+    eng.start(level=0.3)
+    with pytest.raises(RuntimeError):
+        eng.reconfigure(SafetyConfig(max_level=0.9))
+
+
+def test_reconfigure_invalid_max_level_raises():
+    eng = SafetyEngine()
+    with pytest.raises(ValueError):
+        eng.reconfigure(SafetyConfig(max_level=0.0))
+    with pytest.raises(ValueError):
+        eng.reconfigure(SafetyConfig(max_level=1.5))
+
+
+def test_reconfigure_invalid_session_raises():
+    eng = SafetyEngine()
+    with pytest.raises(ValueError):
+        eng.reconfigure(SafetyConfig(session_limit_s=0.0))

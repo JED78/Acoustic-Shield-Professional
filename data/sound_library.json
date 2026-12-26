@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "cat_ambient",
+      "name": "Ambiente",
+      "description": "Entornos de ruido ambiental y paisajes sonoros",
+      "tags": [
+        "naturaleza",
+        "fondo"
+      ]
+    },
+    {
+      "id": "cat_nature",
+      "name": "Naturaleza",
+      "description": "Sonidos de lluvia, océano, viento, bosque",
+      "tags": [
+        "agua",
+        "aire",
+        "planta"
+      ]
+    },
+    {
+      "id": "cat_noise",
+      "name": "Ruido",
+      "description": "Ruidos de color (blanco, rosa, marrón, gris, azul)",
+      "tags": [
+        "dsp",
+        "filtro"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "snd_be5a3553",
+      "name": "Nuevo nombre",
+      "category_id": "cat_ambient",
+      "description": "",
+      "source_id": "white",
+      "duration_s": 10.0,
+      "tags": [
+        "agua",
+        "suave"
+      ],
+      "license": "CC0",
+      "license_url": "",
+      "path": "",
+      "file_hash": "",
+      "preview": false,
+      "favorites": true,
+      "created": "",
+      "updated": "2026-12-26T10:18:20.814432+00:00"
+    }
+  ]
+}

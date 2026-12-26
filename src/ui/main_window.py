@@ -7,6 +7,8 @@ transporte se lee del motor real (nunca un bool local del bridge).
 
 from __future__ import annotations
 
+import dataclasses
+import json
 import pathlib
 import subprocess
 import sys
@@ -31,12 +33,14 @@ from PySide6.QtWidgets import (
 )
 
 from ..acoustic_mixer import AcousticMixer
+from ..core.config import AppConfig
 from ..i18n import load_translations
 from ..lab import ResearchEngine
 from ..persistence import Database
 from ..profiles import ProfileManager
-from ..sleep import SleepConfig, SleepModeEngine
+from ..sleep import SleepModeEngine
 from ..sound_library import SoundItem, SoundLibraryManager
+from ..safety_engine.safety import SafetyConfig
 from ..visualization import TapBridge, probe
 from ..visualization.capabilities import apply_surface_format
 from ..visualization.render_scheduler import RenderScheduler
@@ -47,7 +51,7 @@ from .dialogs import (
     ExportDialog,
     GraphicsDialog,
     HelpDialog,
-    ProfileDialog,
+    ProfilesDialog,
     SafetyDialog,
     SettingsDialog,
     SleepDialog,
@@ -112,11 +116,13 @@ class MainWindow(QMainWindow):
         self._caps = probe(force_fallback)
         self.use_opengl = bool(self._caps.use_opengl and not force_fallback)
 
+        self.safety_config = self._load_safety_config()
+        self.max_level = float(self.safety_config.max_level)
         # --- servicios -------------------------------------------------------
         if engine is None:
             from ..audio.engine import AudioEngine
 
-            engine = AudioEngine()
+            engine = AudioEngine(safety_config=self.safety_config)
         self.engine = engine
         self.bridge = TapBridge()
         self.bridge.attach(self.engine)
@@ -125,6 +131,12 @@ class MainWindow(QMainWindow):
         for sid in ("rain", "ocean", "wind", "forest"):
             self.mixer.add_source(sid, intensity=0.4, enabled=False)
         self.profiles = ProfileManager()
+        self._profiles_path = pathlib.Path("data") / "profiles.json"
+        if self._profiles_path.exists():
+            try:
+                self.profiles = ProfileManager.load(str(self._profiles_path))
+            except Exception:
+                pass
         self.library = SoundLibraryManager()
         self.library.seed_categories()
         if not any(c.id == "importados" for c in self.library.categories()):
@@ -146,6 +158,7 @@ class MainWindow(QMainWindow):
                 self.db = Database(db_path)
             except Exception:
                 self.db = None
+        self.history = HistoryManager(self.db, self.research)
 
         self._source_label = "—"
         self._profile_name = "—"
@@ -165,6 +178,9 @@ class MainWindow(QMainWindow):
         self.viz_mode = "professional"
         self.current_lab_session_id = ""
         self._started_at: float | None = None
+        self._stop_after_s: float | None = None
+        self._duration_s: float | None = None
+        self._stop_timer: QTimer | None = None
         self.translator = Translator("es", self)
         self.tr = self.translator
 
@@ -467,7 +483,41 @@ class MainWindow(QMainWindow):
             return False
         self._started_at = time.perf_counter()
         self.bridge.reset()
+        self._schedule_stop()
         return True
+
+    def _cancel_stop_timer(self) -> None:
+        if self._stop_timer is not None:
+            try:
+                self._stop_timer.stop()
+            except Exception:
+                pass
+            self._stop_timer = None
+
+    def _schedule_stop(self) -> None:
+        self._cancel_stop_timer()
+        delay = None
+        if self._stop_after_s is not None:
+            delay = float(self._stop_after_s)
+        elif self._duration_s is not None:
+            delay = float(self._duration_s)
+        if delay is not None and delay > 0:
+            self._stop_timer = QTimer(self)
+            self._stop_timer.setSingleShot(True)
+            self._stop_timer.timeout.connect(self.stop_all)
+            self._stop_timer.start(int(delay * 1000))
+
+    def set_stop_after(self, seconds: float | None) -> None:
+        """Parada programada tras `seconds` (None desactiva)."""
+        self._stop_after_s = None if seconds is None else max(0.0, float(seconds))
+        if self.engine.running:
+            self._schedule_stop()
+
+    def set_duration(self, seconds: float | None) -> None:
+        """Duración de sesión tras la cual se detiene (None desactiva)."""
+        self._duration_s = None if seconds is None else max(0.0, float(seconds))
+        if self.engine.running:
+            self._schedule_stop()
 
     def play_generator(self, mode: str) -> None:
         self.engine.set_mixer(None)
@@ -509,9 +559,18 @@ class MainWindow(QMainWindow):
         self._profile_name = str(getattr(profile, "name", "—"))
         try:
             eq = getattr(profile, "eq", None)
-            if isinstance(eq, dict) and eq.get("bands"):
-                self._eq = [(float(f), float(g)) for f, g in eq["bands"]]
-                self.engine.set_eq(list(self._eq))
+            bands: list[tuple[float, float]] | None = None
+            if isinstance(eq, dict):
+                raw_bands = eq.get("bands")
+                if isinstance(raw_bands, list):
+                    bands = [(float(f), float(g)) for f, g in raw_bands]
+                elif eq:
+                    try:
+                        bands = [(float(f), float(g)) for f, g in eq.items()]
+                    except (TypeError, ValueError):
+                        bands = None
+            if bands:
+                self.set_eq(bands)
         except Exception:
             pass
         try:
@@ -523,6 +582,9 @@ class MainWindow(QMainWindow):
         self.play_mixer()
         self._profile_name = str(getattr(profile, "name", "—"))
 
+    def save_profiles(self) -> None:
+        self.profiles.save(str(self._profiles_path))
+
     def _on_play_pause(self) -> None:
         if not self.engine.running:
             self.play_generator("white")
@@ -533,6 +595,7 @@ class MainWindow(QMainWindow):
         self._sync_transport()
 
     def stop_all(self) -> None:
+        self._cancel_stop_timer()
         try:
             self.sleep_engine.stop()
         except Exception:
@@ -543,6 +606,7 @@ class MainWindow(QMainWindow):
         self._sync_transport()
 
     def emergency_stop(self) -> None:
+        self._cancel_stop_timer()
         try:
             self.sleep_engine.stop()
         except Exception:
@@ -591,7 +655,7 @@ class MainWindow(QMainWindow):
             if lang == "en":
                 import pathlib
 
-                xml = pathlib.Path(__file__).resolve().parent.parent.parent / "Translations.xml"
+                xml = pathlib.Path(__file__).resolve().parent.parent.parent / "docs" / "i18n" / "Translations.xml"
                 table = (load_translations(str(xml)).get("en", {}) if xml.exists() else {}) or {}
                 keys = [
                     "home",
@@ -711,6 +775,31 @@ class MainWindow(QMainWindow):
             updates["smoothing"] = float(smoothing)
         self.bridge.config = dataclasses.replace(self.bridge.config, **updates)
 
+    def _safety_path(self) -> pathlib.Path:
+        return pathlib.Path("data") / "safety.json"
+
+    def _load_safety_config(self) -> SafetyConfig:
+        path = self._safety_path()
+        if not path.exists():
+            return SafetyConfig()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            fields = {f.name for f in dataclasses.fields(SafetyConfig)}
+            return SafetyConfig(**{k: v for k, v in data.items() if k in fields})
+        except Exception:
+            return SafetyConfig()
+
+    def _save_safety_config(self) -> None:
+        path = self._safety_path()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                json.dumps(dataclasses.asdict(self.safety_config), ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
+
     # -- biblioteca / laboratorio ---------------------------------------------------
     def add_library_file(self, path: str) -> bool:
         item = SoundItem(
@@ -734,13 +823,26 @@ class MainWindow(QMainWindow):
         return session
 
     def export_report(self, path: str) -> str:
-        from ..reports import build_report, export_csv, export_json
+        from ..reports import (
+            build_report_from_engine,
+            export_csv,
+            export_html,
+            export_json,
+            generate_pdf,
+        )
 
-        report = build_report(title="Informe AcousticShield V3")
-        if str(path).lower().endswith(".csv"):
+        report = build_report_from_engine(self.research, title="Informe AcousticShield V3")
+        suffix = pathlib.Path(str(path)).suffix.lower()
+        if suffix == ".csv":
             export_csv(report, str(path))
-        else:
+        elif suffix == ".json":
             export_json(report, str(path))
+        elif suffix in (".html", ".htm"):
+            export_html(report, str(path))
+        elif suffix == ".pdf":
+            generate_pdf(report, str(path))
+        else:
+            raise ValueError("Formato de informe no soportado: use .csv, .json, .html o .pdf")
         return str(path)
 
     def export_wav(self, path: str) -> str:
@@ -781,9 +883,12 @@ class MainWindow(QMainWindow):
             self.export_wav(path)
         return path
 
-    def start_sleep(self, minutes: float) -> None:
-        cfg = SleepConfig(duration_s=float(minutes) * 60.0, master_volume=self._level)
-        self.sleep_engine.start(cfg)
+    def start_sleep(self, minutes: float, break_min: int = 0) -> None:
+        try:
+            self.sleep_engine.stop()
+        except Exception:
+            pass
+        self.page_ambient.start_sleep(minutes, break_min)
 
     # -- diálogos ---------------------------------------------------------------------
     def open_dialog(self, name: str):
@@ -828,20 +933,9 @@ class MainWindow(QMainWindow):
         elif name == "sleep":
             dlg = SleepDialog(self, self)
             if dlg.exec():
-                self.start_sleep(float(dlg.spin_min.value()))
+                self.start_sleep(float(dlg.spin_min.value()), int(dlg.spin_break.value()))
         elif name == "profile":
-            dlg = ProfileDialog(self, self)
-            if dlg.exec() and dlg.txt_name.text().strip():
-                from ..profiles import Profile
-
-                self.profiles.add(
-                    Profile(
-                        id=f"p-{int(time.time())}",
-                        name=dlg.txt_name.text().strip(),
-                        description=dlg.txt_desc.text().strip(),
-                    )
-                )
-                self._profile_name = dlg.txt_name.text().strip()
+            ProfilesDialog(self, self, self.profiles).exec()
         elif name == "graphics":
             dlg = GraphicsDialog(self, self)
             if dlg.exec():
@@ -929,15 +1023,28 @@ class MainWindow(QMainWindow):
         self._sync_transport()
         st = self.state()
         secs = st["session_s"]
-        self.lbl_session.setText(
-            self.tr.t(
-                f"Sesión {int(secs // 60):02d}:{int(secs % 60):02d}",
-                f"Session {int(secs // 60):02d}:{int(secs % 60):02d}",
+        remaining = None
+        if self._stop_after_s is not None:
+            remaining = max(0.0, float(self._stop_after_s) - secs)
+        elif self._duration_s is not None:
+            remaining = max(0.0, float(self._duration_s) - secs)
+        if remaining is not None:
+            self.lbl_session.setText(
+                self.tr.t(
+                    f"Sesión {int(secs // 60):02d}:{int(secs % 60):02d} · restante {int(remaining // 60):02d}:{int(remaining % 60):02d}",
+                    f"Session {int(secs // 60):02d}:{int(secs % 60):02d} · remaining {int(remaining // 60):02d}:{int(remaining % 60):02d}",
+                )
             )
-        )
-        if self.sleep_engine.is_active():
+        else:
+            self.lbl_session.setText(
+                self.tr.t(
+                    f"Sesión {int(secs // 60):02d}:{int(secs % 60):02d}",
+                    f"Session {int(secs // 60):02d}:{int(secs % 60):02d}",
+                )
+            )
+        if self.page_ambient.is_sleep_active():
             try:
-                rem = float(self.sleep_engine.get_remaining_s())
+                rem = float(self.page_ambient.sleep_remaining_s())
                 self.lbl_sleep.setText(
                     self.tr.t(
                         f"Descanso: {int(rem // 60):02d}:{int(rem % 60):02d}",
@@ -946,6 +1053,8 @@ class MainWindow(QMainWindow):
                 )
             except Exception:
                 self.lbl_sleep.setText(self.tr.t("Descanso activo", "Break active"))
+        elif self.page_ambient.is_sleep_paused():
+            self.lbl_sleep.setText(self.tr.t("Descanso pausado", "Rest paused"))
         else:
             self.lbl_sleep.setText("")
 

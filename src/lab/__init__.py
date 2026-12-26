@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .ab_test import TrialRecord, blank_record
 from .followup import FollowUpRecord, blank_followup
+from .history import HistoryManager
 from .research import ControlType, ExperimentConfig, ExperimentSession, ResearchEngine
 from .stats import (
     AdverseEffectsSummary,
@@ -31,6 +32,7 @@ __all__ = [
     "PreferenceSummary",
     "AdverseEffectsSummary",
     "DurationStats",
+    "HistoryManager",
     "stats_for_field",
     "stats_by_trial",
     "preference_summary",

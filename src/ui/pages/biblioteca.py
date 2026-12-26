@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..components.widgets import PrimaryButton
+from ..dialogs import DeriveProfileDialog, SoundEditDialog
 from ..i18n import translator_for
 
 
@@ -49,8 +50,12 @@ class BibliotecaPage(QWidget):
         actions = QHBoxLayout()
         self.btn_play = PrimaryButton("Reproducir")
         self.btn_fav = QPushButton("Favorito")
+        self.btn_edit = QPushButton("Editar metadatos…")
         self.btn_analyze = QPushButton("Analizar")
-        for b in (self.btn_play, self.btn_fav, self.btn_analyze):
+        self.btn_derive = QPushButton("Derivar perfil…")
+        self.btn_export_lib = QPushButton("Exportar biblioteca…")
+        self.btn_import_lib = QPushButton("Importar biblioteca…")
+        for b in (self.btn_play, self.btn_fav, self.btn_edit, self.btn_analyze, self.btn_derive, self.btn_export_lib, self.btn_import_lib):
             actions.addWidget(b)
         actions.addStretch(1)
         lay.addLayout(actions)
@@ -58,8 +63,12 @@ class BibliotecaPage(QWidget):
         self.txt_search.textChanged.connect(lambda _t: self.refresh())
         self.btn_play.clicked.connect(self._play_selected)
         self.btn_fav.clicked.connect(self._toggle_fav)
+        self.btn_edit.clicked.connect(self._edit_selected)
         self.btn_analyze.clicked.connect(self._analyze_selected)
+        self.btn_derive.clicked.connect(self._derive_profile)
         self.btn_add.clicked.connect(self._add_file)
+        self.btn_export_lib.clicked.connect(self._export_library)
+        self.btn_import_lib.clicked.connect(self._import_library)
         self.lst.itemDoubleClicked.connect(lambda _i: self._play_selected())
         self.lst.currentRowChanged.connect(self._update_license)
         self.tr = translator_for(ctx)
@@ -246,6 +255,18 @@ class BibliotecaPage(QWidget):
             self.ctx.play_selected_for_analysis(kind, eid)
         self.ctx.goto(2)
 
+    def _derive_profile(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            self.tr.t("Derivar perfil", "Derive profile"),
+            "",
+            self.tr.t("Audio (*.wav *.mp3 *.flac *.ogg);;Todos (*)", "Audio (*.wav *.mp3 *.flac *.ogg);;All (*)"),
+        )
+        if not path:
+            return
+        DeriveProfileDialog(self, self.ctx, path).exec()
+        self.refresh()
+
     def _add_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self,
@@ -278,4 +299,90 @@ class BibliotecaPage(QWidget):
                     f"No se pudo añadir el archivo:\n{exc}",
                     f"Could not add the file:\n{exc}",
                 ),
+            )
+
+    def _edit_selected(self) -> None:
+        sel = self._selected()
+        if sel is None:
+            QMessageBox.information(
+                self,
+                self.tr.t("Editar metadatos", "Edit metadata"),
+                self.tr.t("Selecciona un sonido primero.", "Select a sound first."),
+            )
+            return
+        kind, eid = sel
+        if kind != "sound" or self.ctx.library is None:
+            QMessageBox.information(
+                self,
+                self.tr.t("Editar metadatos", "Edit metadata"),
+                self.tr.t("Selecciona un sonido de la biblioteca.", "Select a library sound."),
+            )
+            return
+        item = self.ctx.library.get_item(eid)
+        if item is None:
+            return
+        dlg = SoundEditDialog(self.ctx, item, self)
+        if dlg.exec():
+            self.refresh()
+
+    def _export_library(self) -> None:
+        library = getattr(self.ctx, "library", None)
+        if library is None:
+            QMessageBox.warning(self, "Biblioteca", "No hay gestor de biblioteca disponible.")
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr.t("Exportar biblioteca", "Export library"),
+            str(pathlib.Path("data") / "sound_library.json"),
+            self.tr.t("Biblioteca (*.json);;Todos (*)", "Library (*.json);;All (*)"),
+        )
+        if not path:
+            return
+        try:
+            library.save(path)
+            QMessageBox.information(
+                self,
+                self.tr.t("Exportar biblioteca", "Export library"),
+                self.tr.t("Biblioteca exportada correctamente.", "Library exported successfully."),
+            )
+        except Exception as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Exportar biblioteca", "Export library"),
+                self.tr.t(f"No se pudo exportar:\n{exc}", f"Could not export:\n{exc}"),
+            )
+
+    def _import_library(self) -> None:
+        library = getattr(self.ctx, "library", None)
+        if library is None:
+            QMessageBox.warning(self, "Biblioteca", "No hay gestor de biblioteca disponible.")
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            self.tr.t("Importar biblioteca", "Import library"),
+            "",
+            self.tr.t("Biblioteca (*.json);;Todos (*)", "Library (*.json);;All (*)"),
+        )
+        if not path:
+            return
+        try:
+            import json
+
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            library.import_library(data)
+            save = getattr(library, "save", None)
+            if callable(save):
+                save(str(pathlib.Path("data") / "sound_library.json"))
+            self.refresh()
+            QMessageBox.information(
+                self,
+                self.tr.t("Importar biblioteca", "Import library"),
+                self.tr.t("Biblioteca importada correctamente.", "Library imported successfully."),
+            )
+        except Exception as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Importar biblioteca", "Import library"),
+                self.tr.t(f"No se pudo importar:\n{exc}", f"Could not import:\n{exc}"),
             )

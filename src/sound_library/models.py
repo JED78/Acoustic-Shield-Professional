@@ -52,6 +52,7 @@ class SoundItem:
     license: str = ""
     license_url: str = ""
     path: str = ""  # ruta local del archivo (si existe)
+    file_hash: str = ""  # sha256 del archivo local para deduplicación
     preview: bool = False  # previsualización disponible
     favorites: bool = False
     created: str = ""
@@ -69,6 +70,7 @@ class SoundItem:
             "license": self.license,
             "license_url": self.license_url,
             "path": self.path,
+            "file_hash": self.file_hash,
             "preview": bool(self.preview),
             "favorites": bool(self.favorites),
             "created": self.created,
@@ -88,6 +90,7 @@ class SoundItem:
             license=str(data.get("license", "")),
             license_url=str(data.get("license_url", "")),
             path=str(data.get("path", "")),
+            file_hash=str(data.get("file_hash", "")),
             preview=bool(data.get("preview", False)),
             favorites=bool(data.get("favorites", False)),
             created=str(data.get("created", "")),

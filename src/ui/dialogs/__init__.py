@@ -1,5 +1,8 @@
 """Diálogos V3 (F7)."""
 
+from .derive_dialog import DeriveProfileDialog
+from .library_dialog import SoundEditDialog
+from .profiles_dialog import ProfilesDialog
 from .dialogs import (
     AboutDialog,
     BaseDialog,
@@ -21,6 +24,9 @@ __all__ = [
     "GraphicsDialog",
     "HelpDialog",
     "ProfileDialog",
+    "ProfilesDialog",
+    "DeriveProfileDialog",
+    "SoundEditDialog",
     "SafetyDialog",
     "SettingsDialog",
     "SleepDialog",

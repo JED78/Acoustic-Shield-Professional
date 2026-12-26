@@ -130,7 +130,7 @@ class LaboratorioPage(QWidget):
             self,
             self.tr.t("Exportar informe", "Export report"),
             "informe.json",
-            "JSON (*.json);;CSV (*.csv)",
+            "JSON (*.json);;CSV (*.csv);;HTML (*.html);;PDF (*.pdf)",
         )
         if path:
             try:

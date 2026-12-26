@@ -66,6 +66,8 @@ def test_export_dialog_includes_mp3_option(qapp) -> None:
         "mp3",
         "json",
         "csv",
+        "html",
+        "pdf",
     ]
 
 

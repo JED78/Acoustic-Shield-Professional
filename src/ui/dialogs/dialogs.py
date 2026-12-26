@@ -202,6 +202,12 @@ class SleepDialog(BaseDialog):
         self.spin_min.setValue(30)
         self.spin_min.setAccessibleName("Duración en minutos")
         self.add(self.spin_min)
+        self.add(QLabel("Descanso cada (min, 0 = no):"))
+        self.spin_break = QSpinBox()
+        self.spin_break.setRange(0, 120)
+        self.spin_break.setValue(20)
+        self.spin_break.setAccessibleName("Intervalo de descanso en minutos")
+        self.add(self.spin_break)
         self.add(QLabel("Al terminar, el nivel bajará progresivamente hasta detenerse."))
         self.add_buttons("Iniciar descanso")
         self.tr = translator_for(ctx)
@@ -233,6 +239,8 @@ class ExportDialog(BaseDialog):
             ("MP3 (mezcla actual, requiere ffmpeg)", "mp3"),
             ("Informe JSON", "json"),
             ("Informe CSV", "csv"),
+            ("Informe HTML", "html"),
+            ("Informe PDF", "pdf"),
         ]:
             self.cmb_fmt.addItem(label, value)
         self.cmb_fmt.setAccessibleName("Formato de exportación")
@@ -248,6 +256,8 @@ class ExportDialog(BaseDialog):
             "mp3": ("mezcla.mp3", "MP3 (*.mp3)"),
             "json": ("informe.json", "JSON (*.json)"),
             "csv": ("informe.csv", "CSV (*.csv)"),
+            "html": ("informe.html", "HTML (*.html)"),
+            "pdf": ("informe.pdf", "PDF (*.pdf)"),
         }
         default_name, file_filter = filters.get(fmt, ("exportacion", "Todos (*)"))
         path, _ = QFileDialog.getSaveFileName(

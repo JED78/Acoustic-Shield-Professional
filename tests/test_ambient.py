@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.ui.pages.ambient import AmbientPage
+from src.ui.pages.ambient import PRESETS, AmbientPage
 
 
 class FakeSource:
@@ -267,3 +267,43 @@ def test_ambient_export_errors_show_warning(qapp, monkeypatch, tmp_path) -> None
     page._export_mix()
     assert warnings and warnings[0][0] == "Exportar"
     assert "sin audio" in warnings[0][1]
+
+
+def test_ambient_start_sleep_uses_preset_and_break(qapp) -> None:
+    ctx = FakeCtx()
+    page = AmbientPage(ctx)
+    page.start_sleep(5, 10)
+
+    assert page._sleep_mode is True
+    assert page._remaining == 300
+    assert page._break_at == 600
+    assert page._timer is not None and page._timer.isActive()
+
+    _advance(page)
+    for sid, _ in page.sliders.items():
+        assert page.ctx.mixer.source(sid).current_gain == pytest.approx(
+            page._log_gain(PRESETS["Sueño"][sid])
+        )
+    assert ctx.play_count == 1
+
+
+def test_ambient_sleep_pause_resume_and_stop(qapp) -> None:
+    ctx = FakeCtx()
+    page = AmbientPage(ctx)
+    page.start_sleep(2, 0)
+    _advance(page)
+
+    page.pause_sleep()
+    assert page._paused is True
+    _advance(page)
+    assert ctx.stop_count == 1
+
+    page.resume_sleep()
+    assert page._paused is False
+    _advance(page)
+    assert ctx.play_count == 2
+
+    page.stop_sleep()
+    _advance(page)
+    assert page._session_started is None
+    assert len(page._history) == 1

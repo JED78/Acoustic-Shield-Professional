@@ -309,3 +309,31 @@ def test_report_fields_all_present():
     assert report.comfort_evolution
     assert report.adverse_effects["n_total"] >= 0
     assert report.limitations
+
+
+def test_export_report_supports_html_and_pdf(tmp_path):
+    from src.ui.main_window import MainWindow
+
+    engine = ResearchEngine()
+    session = engine.start_session("p1", "p2", "silence", "Dispatch")
+    engine.record_trial(
+        session.id, ControlType.A, "white", "c1", 60.0, 7.0, 3.0, comfort=8.0, observations="ok"
+    )
+    engine.record_trial(
+        session.id, ControlType.B, "pink", "c1", 60.0, 5.0, 3.0, comfort=5.0, observations="ok"
+    )
+    ctx = types.SimpleNamespace(research=engine)
+
+    html_path = tmp_path / "r.html"
+    MainWindow.export_report(ctx, str(html_path))
+    content = html_path.read_text(encoding="utf-8")
+    assert "Informe AcousticShield V3" in content
+    assert "Comparación A vs B" in content
+
+    pdf_path = tmp_path / "r.pdf"
+    MainWindow.export_report(ctx, str(pdf_path))
+    assert pdf_path.exists() and pdf_path.stat().st_size > 0
+
+    csv_path = tmp_path / "r.csv"
+    MainWindow.export_report(ctx, str(csv_path))
+    assert "num_sesiones" in csv_path.read_text(encoding="utf-8")

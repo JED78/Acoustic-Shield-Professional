@@ -128,6 +128,25 @@ class SafetyEngine:
         with self._lock:
             return self._state.current_level
 
+    def reconfigure(self, config: SafetyConfig) -> None:
+        """Reconfigura límites de seguridad solo cuando no hay sesión activa."""
+        with self._lock:
+            if self._state.running:
+                raise RuntimeError("No se puede reconfigurar seguridad con sesión activa")
+            cfg = config
+        if not (0.0 < cfg.max_level <= 1.0):
+            raise ValueError(f"max_level fuera de rango: {cfg.max_level}")
+        if cfg.session_limit_s <= 0:
+            raise ValueError("session_limit_s debe ser mayor que 0")
+        if cfg.volume_jump_limit < 0:
+            raise ValueError("volume_jump_limit no puede ser negativo")
+        if not (0.0 < cfg.min_freq_hz <= cfg.max_freq_hz <= 200_000.0):
+            raise ValueError("rango de frecuencia inválido")
+        with self._lock:
+            self._cfg = cfg
+            self._state.current_level = max(0.0, min(self._state.current_level, cfg.max_level))
+        self._log_event("reconfigure", f"max_level={cfg.max_level:.2f}")
+
     def configure(self, level: float, mode: str, eq: list) -> None:
         """Configuration Guard — validate before start."""
         cfg = self._cfg

@@ -7,6 +7,7 @@ marcación de favoritos, importación/exportación JSON y control de licencias.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import uuid
 from datetime import UTC, datetime
@@ -41,6 +42,14 @@ DEFAULT_CATEGORIES: list[Category] = [
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class SoundLibraryManager:
@@ -127,11 +136,19 @@ class SoundLibraryManager:
         path: str = "",
         preview: bool = False,
         item_id: str | None = None,
+        file_hash: str = "",
     ) -> SoundItem:
         self.get_category(category_id)  # valida que exista la categoría
         iid = item_id or f"snd_{uuid.uuid4().hex[:8]}"
         if iid in self._items:
             raise ValueError(f"Ítem duplicado: {iid}")
+        # Deduplicar por ruta o hash de archivo: no crear entradas repetidas.
+        if path:
+            if not file_hash:
+                file_hash = _sha256_file(path)
+            for existing in self._items.values():
+                if existing.path == path or (existing.file_hash and existing.file_hash == file_hash):
+                    return existing
         item = SoundItem(
             id=iid,
             name=name,
@@ -143,6 +160,7 @@ class SoundLibraryManager:
             license=license,
             license_url=license_url,
             path=path,
+            file_hash=file_hash,
             preview=preview,
         )
         self._items[iid] = item

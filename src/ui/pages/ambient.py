@@ -63,6 +63,7 @@ class AmbientPage(QWidget):
         self._start_levels = {}
         self._paused_levels: dict[str, float] = {}
         self._session_started: datetime.datetime | None = None
+        self._sleep_mode = False
         self._stopping = False
         self._paused = False
 
@@ -329,13 +330,14 @@ class AmbientPage(QWidget):
             if cb is not None:
                 cb()
 
-    def _start_session(self) -> None:
+    def _start_session(self, sleep_mode: bool = False) -> None:
         self._limit = self._limit_from_edit()
         self._timer_min = self._timer_min_from_edit()
         self._save_prefs()
         for sid, slider in self.sliders.items():
             self._levels[sid] = slider.value() / 100.0
         self._start_levels = self._levels.copy()
+        self._sleep_mode = sleep_mode
         self._cancel_fade()
         try:
             self.ctx.play_mixer()
@@ -353,6 +355,52 @@ class AmbientPage(QWidget):
         self._timer.start(1000)
         self._fade_to([self._levels[sid] for sid, _ in LAYERS], steps=16)
         self.lbl_status.setText(self.tr.t("Sesión en curso", "Session in progress"))
+
+    def start_sleep(self, minutes: float, break_min: int = 0) -> None:
+        """Inicia una sesión de descanso con el preset Sueño."""
+        if self._session_started is not None and not self._stopping:
+            self.lbl_status.setText(
+                self.tr.t("Ya hay una sesión activa", "A session is already active")
+            )
+            return
+        preset = PRESETS.get("Sueño", {})
+        for sid, slider in self.sliders.items():
+            slider.setValue(int(round(float(preset.get(sid, 0.0)) * 100)))
+        self._levels = {sid: float(preset.get(sid, 0.0)) for sid, _ in LAYERS}
+        self.spin_min.setText(str(max(1, int(round(float(minutes))))))
+        self.spin_break.setValue(max(0, min(120, int(break_min))))
+        self._start_session(sleep_mode=True)
+        self.lbl_status.setText(
+            self.tr.t("Descanso en curso", "Rest session in progress")
+        )
+
+    def pause_sleep(self) -> None:
+        if self._session_started is not None and not self._stopping and not self._paused:
+            self._toggle_pause()
+
+    def resume_sleep(self) -> None:
+        if self._paused:
+            self._toggle_pause()
+
+    def stop_sleep(self) -> None:
+        if self._session_started is not None and not self._stopping:
+            self._stop_session()
+
+    def is_sleep_active(self) -> bool:
+        return (
+            self._sleep_mode
+            and self._session_started is not None
+            and not self._stopping
+            and not self._paused
+        )
+
+    def is_sleep_paused(self) -> bool:
+        return self._sleep_mode and self._paused and not self._stopping
+
+    def sleep_remaining_s(self) -> float:
+        if self._session_started is None or self._stopping:
+            return 0.0
+        return max(0.0, float(self._remaining))
 
     def _tick(self) -> None:
         if self._remaining > 0:
@@ -445,6 +493,7 @@ class AmbientPage(QWidget):
             self._levels[sid] = level
         self._set_sources([self._levels[sid] for sid, _ in LAYERS])
         self._session_started = None
+        self._sleep_mode = False
         self._stopping = False
         self._paused = False
         if not silent:
