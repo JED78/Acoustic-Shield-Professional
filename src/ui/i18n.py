@@ -879,6 +879,12 @@ ES_PREFIXES: list[tuple[str, str]] = [
     ("Pico ", "Peak "),
     ("Fader ", "Fader "),
     ("Audio", "Audio"),
+    ("Historial y analítica", "History and analytics"),
+    ("Exportar historial JSON", "Export history JSON"),
+    ("Exportar historial CSV", "Export history CSV"),
+    ("Historial exportado (JSON).", "History exported (JSON)."),
+    ("Historial exportado (CSV).", "History exported (CSV)."),
+    ("No hay gestor de historial disponible.", "No history manager available."),
 ]
 
 # Reglas regex ES→EN para textos dinámicos.

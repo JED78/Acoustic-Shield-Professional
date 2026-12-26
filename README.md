@@ -36,6 +36,34 @@ This output is published by the engine tap, so the UI always shows real data:
 
 ---
 
+## What's new (alpha, T00–T19)
+
+The following improvements are implemented on top of the verified V2 backend (see `tareasmejoras.md` for full acceptance notes):
+
+* **Language fix and navigation (T00):** English/Spanish navigation restored and `docs/i18n/Translations.xml` loading corrected; both languages covered by tests.
+* **Unified rest and ambient mix (T01):** Sleep now uses the “Sleep” ambient preset with fade-to-zero safe stop, pause/resume, session timer, break reminder, history and status in the bottom bar.
+* **PDF / HTML / CSV / JSON reports (T02):** Reports export in all four formats from real engine data, including an A/B difference bar chart in PDF and real bars in HTML.
+* **Full profile management (T03):** New Profiles dialog with search, create, edit, duplicate, delete, import/export, validation, favourites and apply; profiles persist in `data/profiles.json` and update EQ/mix when applied.
+* **Profile derivation from audio (T04):** “Derive profile…” in Library analyzes WAV/MP3/FLAC files with `derive_profile_from_file`, previews cut/sources/proportions/EQ/JSON and creates and/or applies the profile from the real spectrum.
+* **Enriched library (T05):** Editable metadata, tags/categories, license/attribution, path + file-hash deduplication, JSON import/export, and clear preview/queue; persists in `data/sound_library.json`.
+* **Configurable safety with device guard (T06):** Session presets, configurable maximum level, session time limit, volume-jump guard, frequency guard and device-disconnect/reconnection handling; emergency stop stays visible and Safety cannot be disabled from the UI.
+* **Format matrix and real MP3 (T07):** WAV, MP3, M4A/AAC, FLAC and OGG supported with preferred decoder and ffmpeg fallback, clear errors for corrupt files; MP3 profiles play the real file (not simulated noise); MP3 export via ffmpeg.
+* **Explicit microphone and no recording by default (T08):** Consent is requested before capture; level/spectrum are shown; recording only with opt-in and nothing is stored by default.
+* **Cross-session history and analytics (T09):** New SQLite-backed history manager registers, lists and exports sessions to JSON/CSV from the Research page; no medical claims.
+* **Global fade, duration and scheduled stop (T11):** Real engine fade-in/out, configurable duration and scheduled stop with remaining-time display and safe stop.
+* **Multichannel mixer, routing and meters (T12):** Channels support gain, mute, solo and routing with real RMS/peak/clipping meters while preserving the safety limit.
+* **Analyzer capture, zoom and export (T13):** Bounded circular capture (max. 64 frames, no unbounded memory growth), waveform/spectrogram with cursor/zoom, data/image export and offline comparison; digital dBFS is distinguished from dB SPL.
+* **Output device selection and reconnection (T14):** Device probe, persisted preference passed to the engine, and safe stop on device error with a clear state.
+* **Consolidated Settings, Help and Safety (T15):** Settings page for audio/device, appearance/performance, storage and safety with persistence/reset; Help/About guide and warnings; Safety cannot be disabled.
+* **Accessibility, i18n and tests (T16):** Full Spanish/English i18n and pytest-qt coverage for navigation/language; Playwright and CI are not configured in this session.
+* **Performance metrics (T17):** CPU/RAM/latency/FPS and engine startup measurement in `src/performance/`; no CI regression thresholds or 30–60 minute soak tests yet.
+* **Honest scope labels and lazy loading (T18):** Pending items are labelled planned/not implemented, unavailable controls disabled, no simulated data; QPainter fallback and decoder availability are reported.
+* **Privacy, offline and security (T19):** 100% local/offline operation, no telemetry or unjustified network calls, explicit microphone consent, no storage by default, and reviewed dependencies/licenses.
+
+**Pending (T10):** reproducible packaging and installer (pinned dependencies, portable installer, clean install/uninstall, checksums, size/startup metrics) are not implemented yet because they require external build/installer configuration.
+
+---
+
 ## Application sections
 
 | # | Section | Description |

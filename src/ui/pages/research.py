@@ -137,7 +137,24 @@ class ResearchPage(QWidget):
         )
         disclaimer.setWordWrap(True)
         lay.addWidget(disclaimer)
+
+        hist_card = Card(self.tr.t("Historial y analítica", "History and analytics"))
+        hist_row = QHBoxLayout()
+        btn_export_json = QPushButton(self.tr.t("Exportar historial JSON", "Export history JSON"))
+        btn_export_csv = QPushButton(self.tr.t("Exportar historial CSV", "Export history CSV"))
+        hist_row.addWidget(btn_export_json)
+        hist_row.addWidget(btn_export_csv)
+        hist_row.addStretch(1)
+        hist_card.add(self._wrap(hist_row)) if hasattr(hist_card, "add") else None
+        lay.addWidget(hist_card)
+
+        self.lbl_hist = QLabel("")
+        lay.addWidget(self.lbl_hist)
         lay.addStretch(1)
+
+        btn_export_json.clicked.connect(self._export_history_json)
+        btn_export_csv.clicked.connect(self._export_history_csv)
+
         self.tr = translator_for(ctx)
         self.tr.bind_plain_text(edit, edit.toPlainText(), tr_text("en", edit.toPlainText()))
         self.tr.apply_tree(self)
@@ -583,6 +600,60 @@ class SafetyPage(QWidget):
         db = getattr(self.ctx, "db", None)
         if db is not None:
             db.set_preference("safety_log", self._safe_log[-100:])
+
+    def _export_history_json(self) -> None:
+        history = getattr(self.ctx, "history", None)
+        if history is None:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Historial", "History"),
+                self.tr.t("No hay gestor de historial disponible.", "No history manager available."),
+            )
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr.t("Exportar historial JSON", "Export history JSON"),
+            str(pathlib.Path("data") / "historial.json"),
+            self.tr.t("JSON (*.json);;Todos (*)", "JSON (*.json);;All (*)"),
+        )
+        if not path:
+            return
+        try:
+            history.export_json(path)
+            self.lbl_hist.setText(self.tr.t("Historial exportado (JSON).", "History exported (JSON)."))
+        except Exception as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Exportar historial", "Export history"),
+                self.tr.t(f"No se pudo exportar:\n{exc}", f"Could not export:\n{exc}"),
+            )
+
+    def _export_history_csv(self) -> None:
+        history = getattr(self.ctx, "history", None)
+        if history is None:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Historial", "History"),
+                self.tr.t("No hay gestor de historial disponible.", "No history manager available."),
+            )
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            self.tr.t("Exportar historial CSV", "Export history CSV"),
+            str(pathlib.Path("data") / "historial.csv"),
+            self.tr.t("CSV (*.csv);;Todos (*)", "CSV (*.csv);;All (*)"),
+        )
+        if not path:
+            return
+        try:
+            history.export_csv(path)
+            self.lbl_hist.setText(self.tr.t("Historial exportado (CSV).", "History exported (CSV)."))
+        except Exception as exc:
+            QMessageBox.warning(
+                self,
+                self.tr.t("Exportar historial", "Export history"),
+                self.tr.t(f"No se pudo exportar:\n{exc}", f"Could not export:\n{exc}"),
+            )
 
 
 def build_pages():

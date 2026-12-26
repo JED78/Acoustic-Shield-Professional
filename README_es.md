@@ -36,6 +36,34 @@ Esta salida es publicada por el tap del motor, por lo que la interfaz siempre mu
 
 ---
 
+## Novedades (alpha, T00–T19)
+
+Las siguientes mejoras están implementadas sobre el backend verificado de V2 (consulta `tareasmejoras.md` para el detalle completo de aceptación):
+
+* **Corrección de idioma y navegación (T00):** navegación en inglés/español restaurada y carga de `docs/i18n/Translations.xml` corregida; ambos idiomas cubiertos por pruebas.
+* **Descanso y mezcla ambiental unificados (T01):** el descanso usa ahora el preset ambiental «Sueño», con parada segura con fade a cero, pausa/reanudación, temporizador de sesión, recordatorio de descanso, historial y estado en la barra inferior.
+* **Informes PDF / HTML / CSV / JSON (T02):** los informes se exportan en los cuatro formatos con datos reales del motor, incluido un gráfico de barras de diferencias A-B en PDF y barras reales en HTML.
+* **Gestión completa de perfiles (T03):** nuevo diálogo de Perfiles con búsqueda, crear, editar, duplicar, eliminar, importar/exportar, validación, favoritos y aplicar; persisten en `data/profiles.json` y actualizan EQ/mezcla al aplicarse.
+* **Derivar perfil desde audio (T04):** «Derivar perfil…» en Biblioteca analiza archivos WAV/MP3/FLAC con `derive_profile_from_file`, muestra corte/fuentes/proporciones/EQ/JSON y crea y/o aplica el perfil a partir del espectro real.
+* **Biblioteca enriquecida (T05):** metadatos editables, etiquetas/categorías, licencia/atribución, deduplicación por ruta y hash de archivo, importación/exportación JSON y cola/preescucha clara; persiste en `data/sound_library.json`.
+* **Seguridad configurable con guardia de dispositivo (T06):** presets de sesión, nivel máximo configurable, límite de tiempo de sesión, guardia de salto de volumen, guardia de frecuencia y manejo de desconexión/reconexión del dispositivo; la parada de emergencia sigue visible y Seguridad no se puede desactivar desde la UI.
+* **Matriz de formatos y MP3 real (T07):** soporte de WAV, MP3, M4A/AAC, FLAC y OGG con decodificador preferido y fallback de ffmpeg, errores claros en archivos corruptos; los perfiles MP3 reproducen el archivo real (no ruido simulado); exportación a MP3 mediante ffmpeg.
+* **Micrófono explícito y sin grabación por defecto (T08):** se solicita consentimiento antes de capturar; se muestran nivel/espectro; grabación solo con opt-in y nada se almacena por defecto.
+* **Historial y analítica entre sesiones (T09):** nuevo gestor de historial sobre SQLite que registra, lista y exporta sesiones a JSON/CSV desde la página de Investigación; sin afirmaciones médicas.
+* **Fade global, duración y parada programada (T11):** fade real de entrada/salida en el motor, duración configurable y parada programada con tiempo restante visible y parada segura.
+* **Mezclador multicanal, ruteo y medidores (T12):** canales con ganancia, mute, solo y ruteo, con medidores reales de RMS/pico/clipping y respeto del límite de seguridad.
+* **Captura, zoom y exportación del analizador (T13):** captura circular acotada (máx. 64 frames, sin crecimiento indefinido de memoria), waveform/espectrograma con cursor/zoom, exportación de datos/imagen y comparación offline; se distingue dBFS digital de dB SPL.
+* **Selección de dispositivo de salida y reconexión (T14):** sondeo de dispositivos, preferencia persistida y pasada al motor, y parada segura ante error de dispositivo con estado claro.
+* **Ajustes, Ayuda y Seguridad consolidados (T15):** página de Ajustes para audio/dispositivo, apariencia/rendimiento, almacenamiento y seguridad con persistencia/reseteo; guía y advertencias en Ayuda/Acerca de; Seguridad no se puede desactivar.
+* **Accesibilidad, i18n y pruebas (T16):** i18n completo español/inglés y cobertura pytest-qt de navegación/idioma; Playwright y CI no están configurados en esta sesión.
+* **Métricas de rendimiento (T17):** medición de CPU/RAM/latencia/FPS y arranque del motor en `src/performance/`; aún sin umbrales de regresión en CI ni pruebas de sostenimiento de 30–60 minutos.
+* **Etiquetas honestas de alcance y carga perezosa (T18):** los pendientes se marcan como planificados/no implementados, los controles no disponibles se deshabilitan, sin datos simulados; se reportan el fallback QPainter y la disponibilidad de decodificadores.
+* **Privacidad, offline y seguridad (T19):** funcionamiento 100 % local/offline, sin telemetría ni llamadas de red injustificadas, consentimiento explícito de micrófono, sin almacenamiento por defecto y dependencias/licencias revisadas.
+
+**Pendiente (T10):** empaquetado reproducible e instalador (dependencias fijadas, instalador/portable, instalación limpia/desinstalación, checksums y métricas de tamaño/arranque) no implementados todavía porque requieren configuración externa de build/instalador.
+
+---
+
 ## Secciones de la aplicación
 
 | # | Sección | Descripción |
