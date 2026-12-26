@@ -28,7 +28,7 @@ def test_five_sections_and_persistent_transport(window):
 
     assert SECTIONS[0] == "Dashboard"
     assert "Inicio" not in SECTIONS
-    assert window.stack.count() == 11
+    assert window.stack.count() == 12
     assert window.stack.currentWidget() is window.page_dashboard
     assert window.btn_play_pause is not None
     assert window.btn_emergency is not None

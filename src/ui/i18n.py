@@ -227,6 +227,7 @@ ES_EN: dict[str, str] = {
     "Laboratorio": "Laboratory",
     "Mezcla ambiental": "Ambient mix",
     "Investigación": "Research",
+    "Patentes": "Patents",
     "Fuentes": "Sources",
     "Simulador experimental": "Experimental simulator",
     "Seguridad auditiva": "Hearing safety",
@@ -305,6 +306,7 @@ ES_EN: dict[str, str] = {
     "Ir a Laboratorio": "Go to Laboratory",
     "Ir a Mezcla ambiental": "Go to Ambient mix",
     "Ir a Investigación": "Go to Research",
+    "Ir a Patentes": "Go to Patents",
     "Ir a Fuentes": "Go to Sources",
     "Ir a Simulador experimental": "Go to Experimental simulator",
     "Ir a Seguridad auditiva": "Go to Hearing safety",
@@ -510,6 +512,20 @@ ES_EN: dict[str, str] = {
     "Correcta": "OK",
     "Dashboard ": "Dashboard ",
     "Dato ": "Data point ",
+    # Patentes
+    "Documentos de patentes disponibles en docs/patents. Selecciona un archivo para visualizarlo.": (
+        "Patent documents available in docs/patents. Select a file to view it."
+    ),
+    "Documentos de patentes": "Patent documents",
+    "Abrir externo": "Open externally",
+    "Actualizar": "Refresh",
+    "No hay documentos en docs/patents.": "No documents in docs/patents.",
+    "Sin documentos.": "No documents.",
+    "La vista integrada de PDF no está disponible en este sistema. Usa «Abrir externo».": (
+        "The built-in PDF viewer is not available on this system. "
+        'Use "Open externally".'
+    ),
+    "El PDF no contiene páginas legibles.": "The PDF has no readable pages.",
     # Investigación / fuentes / simulador / seguridad
     "Investigación y límites": "Research and limits",
     "¿Qué es y qué no es?": "What it is and what it is not",

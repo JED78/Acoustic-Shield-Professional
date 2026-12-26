@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -25,7 +26,19 @@ class LaboratorioPage(QWidget):
     def __init__(self, ctx, parent=None) -> None:
         super().__init__(parent)
         self.ctx = ctx
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Laboratorio")
         title.setObjectName("Title")
         lay.addWidget(title)
@@ -98,6 +111,7 @@ class LaboratorioPage(QWidget):
         self.txt_stats.setAccessibleName("Estadísticas del laboratorio")
         stats.add(self.txt_stats)
         lay.addWidget(stats, 1)
+        lay.addStretch(1)
 
         self.btn_start.clicked.connect(self._start_ab)
         self.btn_export.clicked.connect(self._export_report)

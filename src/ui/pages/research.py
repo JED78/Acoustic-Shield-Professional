@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSlider,
     QSpinBox,
     QTextEdit,
@@ -93,7 +94,19 @@ class ResearchPage(QWidget):
         super().__init__(parent)
         self.ctx = ctx
         self.tr = translator_for(ctx)
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Investigación y límites")
         title.setObjectName("Title")
         lay.addWidget(title)
@@ -250,7 +263,19 @@ class SourcesPage(QWidget):
     def __init__(self, ctx, parent=None) -> None:
         super().__init__(parent)
         self.ctx = ctx
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Fuentes y documentos")
         title.setObjectName("Title")
         lay.addWidget(title)
@@ -402,7 +427,19 @@ class SimulatorPage(QWidget):
     def __init__(self, ctx, parent=None) -> None:
         super().__init__(parent)
         self.ctx = ctx
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Simulador experimental")
         title.setObjectName("Title")
         lay.addWidget(title)
@@ -475,7 +512,19 @@ class SafetyPage(QWidget):
         super().__init__(parent)
         self.ctx = ctx
         self.tr = translator_for(ctx)
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Seguridad auditiva")
         title.setObjectName("Title")
         lay.addWidget(title)

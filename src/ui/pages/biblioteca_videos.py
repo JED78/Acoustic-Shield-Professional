@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -92,7 +93,19 @@ class BibliotecaVideosPage(QWidget):
         self._worker: DownloadWorker | None = None
         VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Biblioteca de Videos")
         title.setObjectName("Title")
         lay.addWidget(title)

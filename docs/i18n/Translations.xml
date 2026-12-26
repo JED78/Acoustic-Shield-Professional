@@ -11,6 +11,7 @@
     <string key="laboratorio2">Laboratorio</string>
     <string key="ambient">Mezcla ambiental</string>
     <string key="research">Investigación</string>
+    <string key="patents">Patentes</string>
     <string key="sources">Fuentes</string>
     <string key="simulator">Simulador experimental</string>
     <string key="safety">Seguridad auditiva</string>
@@ -30,6 +31,7 @@
     <string key="laboratorio2">Lab</string>
     <string key="ambient">Ambient mix</string>
     <string key="research">Research</string>
+    <string key="patents">Patents</string>
     <string key="sources">Sources</string>
     <string key="simulator">Experimental simulator</string>
     <string key="safety">Auditory safety</string>

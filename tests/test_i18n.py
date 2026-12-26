@@ -153,6 +153,7 @@ def test_live_language_switch_covers_every_section_and_dialog(window, qapp) -> N
     assert window.btn_play_pause.text() == "▶ Reproducir"
     assert window.lbl_source.text() == "Fuente: —"
     assert _title(window.page_sources) == "Fuentes y documentos"
+    assert _title(window.page_patents) == "Patentes"
 
     # El usuario elige English en el combo de la barra superior.
     idx = window.cmb_lang.findData("en")
@@ -171,6 +172,7 @@ def test_live_language_switch_covers_every_section_and_dialog(window, qapp) -> N
         "Lab",
         "Ambient mix",
         "Research",
+        "Patents",
         "Sources",
         "Experimental simulator",
         "Auditory safety",
@@ -216,6 +218,7 @@ def test_live_language_switch_covers_every_section_and_dialog(window, qapp) -> N
         window.page_laboratorio: "Laboratory",
         window.page_ambient: "Ambient mix",
         window.page_research: "Research and limits",
+        window.page_patents: "Patents",
         window.page_sources: "Sources and documents",
         window.page_simulator: "Experimental simulator",
         window.page_safety: "Hearing safety",

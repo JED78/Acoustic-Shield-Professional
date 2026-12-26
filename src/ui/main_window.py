@@ -65,6 +65,7 @@ from .pages import (
     DashboardPage,
     EstudioPage,
     LaboratorioPage,
+    PatentsPage,
     ResearchPage,
     SafetyPage,
     SimulatorPage,
@@ -81,6 +82,7 @@ SECTIONS = [
     "Laboratorio",
     "Mezcla ambiental",
     "Investigación",
+    "Patentes",
     "Fuentes",
     "Simulador experimental",
     "Seguridad auditiva",
@@ -207,24 +209,26 @@ class MainWindow(QMainWindow):
         self.page_analizador = AnalizadorPage(self)
         self.page_biblioteca = BibliotecaPage(self)
         self.page_biblioteca_videos = BibliotecaVideosPage(self)
+        self.page_laboratorio = LaboratorioPage(self)
         self.page_ambient = AmbientPage(self)
         self.page_research = ResearchPage(self)
+        self.page_patents = PatentsPage(self)
         self.page_sources = SourcesPage(self)
         self.page_simulator = SimulatorPage(self)
         self.page_safety = SafetyPage(self)
-        self.page_laboratorio = LaboratorioPage(self)
         for page in (
             self.page_dashboard,
             self.page_estudio,
             self.page_analizador,
             self.page_biblioteca,
             self.page_biblioteca_videos,
+            self.page_laboratorio,
             self.page_ambient,
             self.page_research,
+            self.page_patents,
             self.page_sources,
             self.page_simulator,
             self.page_safety,
-            self.page_laboratorio,
         ):
             self.stack.addWidget(page)
         nav_row.addWidget(self.stack, 1)
@@ -438,11 +442,12 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentIndex(idx)
         for i, btn in enumerate(self._nav_buttons):
             btn.setChecked(i == idx)
-        if idx == 4:
+        if idx == 5:
             self.page_laboratorio.refresh()
         for name in (
             "page_ambient",
             "page_research",
+            "page_patents",
             "page_sources",
             "page_simulator",
             "page_safety",
@@ -666,6 +671,7 @@ class MainWindow(QMainWindow):
                     "laboratorio2",
                     "ambient",
                     "research",
+                    "patents",
                     "sources",
                     "simulator",
                     "safety",
@@ -694,6 +700,7 @@ class MainWindow(QMainWindow):
             "page_biblioteca_videos",
             "page_ambient",
             "page_research",
+            "page_patents",
             "page_sources",
             "page_simulator",
             "page_safety",

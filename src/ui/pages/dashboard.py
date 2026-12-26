@@ -82,6 +82,9 @@ class DashboardPage(QWidget):
             "history2": create_chart("history3d", use_opengl=use_gl),
             "spectrum2": create_chart("spectrum", use_opengl=use_gl),
             "waveform2": create_chart("waveform", use_opengl=use_gl),
+            "spectrogram3": create_chart("spectrogram", use_opengl=use_gl),
+            "meters3": create_chart("meters", use_opengl=use_gl),
+            "eq3": create_chart("eq", use_opengl=use_gl),
         }
         for key, w in self.charts.items():
             w.setAccessibleName(f"Dashboard {key}")
@@ -90,6 +93,7 @@ class DashboardPage(QWidget):
         self.stack_pages.setAccessibleName("Páginas del Dashboard")
         self.stack_pages.addWidget(self._build_page1())
         self.stack_pages.addWidget(self._build_page2())
+        self.stack_pages.addWidget(self._build_page3())
         lay.addWidget(self.stack_pages, 1)
 
         arrow_style = (
@@ -154,6 +158,27 @@ class DashboardPage(QWidget):
         right = QVBoxLayout()
         right.addWidget(QLabel("Forma de onda · PCM de salida"))
         right.addWidget(self.charts["waveform2"], 1)
+        bottom.addLayout(left, 1)
+        bottom.addLayout(right, 1)
+        lay.addLayout(bottom, 1)
+        return page
+
+    def _build_page3(self) -> QWidget:
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(6)
+        lay.addWidget(QLabel("Espectrograma 2D · historia FFT como mapa de calor"))
+        lay.addWidget(self.charts["spectrogram3"], 2)
+
+        bottom = QHBoxLayout()
+        bottom.setSpacing(6)
+        left = QVBoxLayout()
+        left.addWidget(QLabel("Medidores de nivel · RMS en tiempo real"))
+        left.addWidget(self.charts["meters3"], 1)
+        right = QVBoxLayout()
+        right.addWidget(QLabel("EQ interactivo · bandas espectrales reales"))
+        right.addWidget(self.charts["eq3"], 1)
         bottom.addLayout(left, 1)
         bottom.addLayout(right, 1)
         lay.addLayout(bottom, 1)

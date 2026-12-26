@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSlider,
     QSpinBox,
     QVBoxLayout,
@@ -69,7 +70,19 @@ class AmbientPage(QWidget):
 
         self._load_prefs()
 
-        lay = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        outer.addWidget(self.scroll)
+
+        content = QWidget()
+        self.scroll.setWidget(content)
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(12, 12, 12, 12)
+
         title = QLabel("Mezcla ambiental")
         title.setObjectName("Title")
         lay.addWidget(title)
@@ -149,6 +162,7 @@ class AmbientPage(QWidget):
             self._wrap(actions)
         )
         lay.addWidget(hist_card, 1)
+        lay.addStretch(1)
 
         self.btn_start.clicked.connect(self._start_session)
         self.btn_stop.clicked.connect(self._stop_session)

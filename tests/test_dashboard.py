@@ -44,7 +44,7 @@ def test_dashboard_is_default_first_section(window):
 
     assert SECTIONS[0] == "Dashboard"
     assert "Inicio" not in SECTIONS
-    assert window.stack.count() == 11
+    assert window.stack.count() == 12
     assert window.stack.currentWidget() is window.page_dashboard
     window.goto(0)
     assert window.stack.currentWidget() is window.page_dashboard
