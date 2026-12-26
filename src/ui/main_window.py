@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
 from ..acoustic_mixer import AcousticMixer
 from ..core.config import AppConfig
 from ..i18n import load_translations
-from ..lab import ResearchEngine
+from ..lab import HistoryManager, ResearchEngine
 from ..persistence import Database
 from ..profiles import ProfileManager
 from ..sleep import SleepModeEngine
